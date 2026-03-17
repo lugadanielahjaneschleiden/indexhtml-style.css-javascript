@@ -1,0 +1,49 @@
+const wheel     = document.getElementById('wheel');
+const spinBtn   = document.getElementById('spinBtn');
+const resultDiv = document.getElementById('result');
+
+let isSpinning = false;
+
+function randomBetween(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function spinWheel() {
+    if (isSpinning) return;
+
+    isSpinning = true;
+    spinBtn.disabled = true;
+    resultDiv.textContent = '';
+
+    const winningIndex   = randomBetween(0, 5);
+    const extraFullTurns = randomBetween(5, 11);
+    const degreesPerSlice = 60;
+    const offsetToCenter  = 30;
+
+    const finalAngle = extraFullTurns * 360 +
+                      (winningIndex * degreesPerSlice) +
+                      offsetToCenter;
+
+    wheel.style.transition = 'transform 5s cubic-bezier(0.18, 0.89, 0.32, 1.28)';
+    wheel.style.transform  = `rotate(${finalAngle}deg)`;
+
+    setTimeout(() => {
+        const winningNumber = winningIndex + 1;
+        resultDiv.textContent = `Landed on ${winningNumber} 🎉`;
+
+        setTimeout(() => {
+            wheel.style.transition = 'none';
+            wheel.style.transform  = 'rotate(0deg)';
+
+            setTimeout(() => {
+                wheel.style.transition = 'transform 5s cubic-bezier(0.18, 0.89, 0.32, 1.28)';
+            }, 80);
+        }, 700);
+
+        spinBtn.disabled = false;
+        isSpinning = false;
+
+    }, 5200);
+}
+
+spinBtn.addEventListener('click', spinWheel);
